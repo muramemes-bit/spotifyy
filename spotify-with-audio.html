@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify - Musica per tutti</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .animate-pulse-music {
+            animation: pulse-music 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-music {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .playlist-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .playlist-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .play-button-overlay {
+            opacity: 0;
+            transform: translateY(8px);
+            transition: all 0.3s ease;
+        }
+
+        .playlist-card:hover .play-button-overlay {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .progress-bar:hover .progress-handle {
+            opacity: 1;
+        }
+
+        .volume-bar:hover .volume-handle {
+            opacity: 1;
+        }
+
+        .track-row:hover .track-number {
+            display: none;
+        }
+
+        .track-row:hover .track-play {
+            display: block;
+        }
+
+        .track-play {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white overflow-hidden">
+    <div class="flex h-screen">
+        <!-- Sidebar Desktop -->
+        <div id="sidebar" class="hidden lg:flex flex-col w-64 bg-black/40 backdrop-blur-xl border-r border-white/5 p-6">
+            <div class="mb-8">
+                <h1 class="text-3xl font-black tracking-tight bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">
+                    Spotify
+                </h1>
+            </div>
+
+            <nav class="flex-1 space-y-2">
+                <button onclick="showView('home')" id="nav-home" class="w-full flex items-center gap-4 px-4 py-3 rounded-lg bg-white/10 text-white transition-all">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/>
+                    </svg>
+                    <span class="font-semibold">Home</span>
+                </button>
+
+                <button onclick="showView('search')" id="nav-search" class="w-full flex items-center gap-4 px-4 py-3 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                    </svg>
+                    <span class="font-semibold">Cerca</span>
+                </button>
+
+                <button onclick="showView('library')" id="nav-library" class="w-full flex items-center gap-4 px-4 py-3 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM18 7h-2.18C15.4 5.84 14.3 5 13 5c-1.3 0-2.4.84-2.82 2H8V5h10v2zm0 5h-2.18C15.4 10.84 14.3 10 13 10c-1.3 0-2.4.84-2.82 2H8v-2h10v2zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6z"/>
+                    </svg>
+                    <span class="font-semibold">La tua libreria</span>
+                </button>
+            </nav>
+
+            <button class="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-400 hover:to-emerald-400 text-black font-bold py-3 px-6 rounded-full transition-all transform hover:scale-105 shadow-lg shadow-green-500/30">
+                <svg class="inline w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                </svg>
+                Crea Playlist
+            </button>
+        </div>
+
+        <!-- Mobile Header -->
+        <div class="lg:hidden fixed top-0 left-0 right-0 bg-black/80 backdrop-blur-xl border-b border-white/5 p-4 z-50 flex items-center justify-between">
+            <h1 class="text-2xl font-black bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">
+                Spotify
+            </h1>
+            <button onclick="toggleMobileMenu()" id="mobile-menu-btn" class="p-2">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="lg:hidden fixed inset-0 bg-black/95 backdrop-blur-xl z-40 pt-20 p-6 hidden">
+            <nav class="space-y-4">
+                <button onclick="showView('home'); toggleMobileMenu();" class="w-full flex items-center gap-4 px-4 py-4 text-white text-lg">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/>
+                    </svg>
+                    <span>Home</span>
+                </button>
+                <button onclick="showView('search'); toggleMobileMenu();" class="w-full flex items-center gap-4 px-4 py-4 text-white text-lg">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                    </svg>
+                    <span>Cerca</span>
+                </button>
+                <button onclick="showView('library'); toggleMobileMenu();" class="w-full flex items-center gap-4 px-4 py-4 text-white text-lg">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM18 7h-2.18C15.4 5.84 14.3 5 13 5c-1.3 0-2.4.84-2.82 2H8V5h10v2zm0 5h-2.18C15.4 10.84 14.3 10 13 10c-1.3 0-2.4.84-2.82 2H8v-2h10v2zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6z"/>
+                    </svg>
+                    <span>La tua libreria</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 overflow-y-auto pb-32 lg:pb-24">
+            <div class="p-4 lg:p-8 pt-20 lg:pt-8">
+                <!-- Home View -->
+                <div id="home-view">
+                    <!-- Hero Section -->
+                    <div class="bg-gradient-to-br from-purple-600 to-blue-600 rounded-2xl p-8 lg:p-12 mb-8 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
+                        <div class="relative z-10">
+                            <h2 class="text-4xl lg:text-6xl font-black mb-4 tracking-tight">Buonasera</h2>
+                            <p class="text-lg lg:text-xl mb-6 opacity-90">Lasciati ispirare dalle tue canzoni preferite</p>
+                            <button onclick="openPlaylist(0)" class="bg-white text-black font-bold py-3 lg:py-4 px-6 lg:px-8 rounded-full hover:scale-105 transition-transform shadow-2xl flex items-center gap-2">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"/>
+                                </svg>
+                                Riproduci mix
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Consigliate per te -->
+                    <div class="mb-12">
+                        <h3 class="text-2xl lg:text-3xl font-bold mb-6">Consigliate per te</h3>
+                        <div id="playlists-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4"></div>
+                    </div>
+
+                    <!-- Ascoltati di recente -->
+                    <div>
+                        <h3 class="text-2xl lg:text-3xl font-bold mb-6">Ascoltati di recente</h3>
+                        <div id="recent-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+                    </div>
+                </div>
+
+                <!-- Search View -->
+                <div id="search-view" class="hidden">
+                    <div class="mb-8">
+                        <div class="relative max-w-xl">
+                            <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                            </svg>
+                            <input
+                                type="text"
+                                id="search-input"
+                                placeholder="Artisti, brani o podcast"
+                                oninput="handleSearch()"
+                                class="w-full bg-white/10 border border-white/10 rounded-full py-3 pl-12 pr-4 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:bg-white/15 transition-all"
+                            />
+                        </div>
+                    </div>
+                    <div id="search-results">
+                        <h3 class="text-2xl font-bold mb-6">Risultati</h3>
+                        <div id="search-results-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4"></div>
+                    </div>
+                </div>
+
+                <!-- Library View -->
+                <div id="library-view" class="hidden">
+                    <h2 class="text-3xl lg:text-4xl font-black mb-8">La tua libreria</h2>
+                    <div id="library-list" class="space-y-2"></div>
+                </div>
+
+                <!-- Playlist View -->
+                <div id="playlist-view" class="hidden">
+                    <button onclick="closePlaylist()" class="flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+                        </svg>
+                        Indietro
+                    </button>
+
+                    <div class="flex flex-col lg:flex-row gap-6 items-start lg:items-end mb-8">
+                        <div id="playlist-cover" class="w-48 h-48 lg:w-64 lg:h-64 rounded-lg shadow-2xl"></div>
+                        <div class="flex-1">
+                            <p class="text-sm font-semibold mb-2">PLAYLIST</p>
+                            <h1 id="playlist-title" class="text-4xl lg:text-7xl font-black mb-4 tracking-tight"></h1>
+                            <p id="playlist-description" class="text-gray-400 mb-4"></p>
+                            <div class="flex items-center gap-4 text-sm">
+                                <span class="font-semibold">Spotify</span>
+                                <span>•</span>
+                                <span id="playlist-track-count"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-6 mb-8">
+                        <button onclick="playPlaylist()" class="w-14 h-14 bg-green-500 hover:bg-green-400 rounded-full flex items-center justify-center transition-all transform hover:scale-110 shadow-xl">
+                            <svg class="w-6 h-6 text-black ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="bg-black/20 rounded-lg overflow-hidden">
+                        <div class="grid grid-cols-12 gap-4 px-6 py-3 text-sm text-gray-400 border-b border-white/5">
+                            <div class="col-span-1">#</div>
+                            <div class="col-span-5 lg:col-span-4">TITOLO</div>
+                            <div class="hidden lg:block col-span-3">ALBUM</div>
+                            <div class="col-span-5 lg:col-span-3 text-right flex justify-end items-center gap-2">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
+                                </svg>
+                            </div>
+                            <div class="col-span-1"></div>
+                        </div>
+                        <div id="playlist-tracks"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Player -->
+    <div id="player" class="fixed bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/95 to-transparent backdrop-blur-xl border-t border-white/10 px-4 py-4 z-50 hidden">
+        <div class="max-w-screen-2xl mx-auto">
+            <!-- Desktop Player -->
+            <div class="hidden lg:grid grid-cols-3 gap-4 items-center">
+                <!-- Left - Track Info -->
+                <div class="flex items-center gap-4">
+                    <div id="player-cover" class="w-14 h-14 rounded flex-shrink-0 shadow-lg"></div>
+                    <div class="min-w-0 flex-1">
+                        <h4 id="player-title" class="font-semibold truncate"></h4>
+                        <p id="player-artist" class="text-sm text-gray-400 truncate"></p>
+                    </div>
+                    <button onclick="toggleLike()" id="like-btn" class="p-2 hover:scale-110 transition-transform">
+                        <svg class="w-5 h-5 text-gray-400 hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Center - Controls -->
+                <div class="flex flex-col items-center gap-2">
+                    <div class="flex items-center gap-4">
+                        <button onclick="toggleShuffle()" id="shuffle-btn" class="p-2 text-gray-400 hover:text-white transition-all">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/>
+                            </svg>
+                        </button>
+                        <button onclick="previousTrack()" class="p-2 text-gray-400 hover:text-white transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+                            </svg>
+                        </button>
+                        <button onclick="togglePlayPause()" id="play-pause-btn" class="w-10 h-10 bg-white hover:scale-110 rounded-full flex items-center justify-center transition-transform shadow-xl">
+                            <svg class="w-5 h-5 text-black ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </button>
+                        <button onclick="nextTrack()" class="p-2 text-gray-400 hover:text-white transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M16 18h2V6h-2v12zm-11-7l8.5-6v12L5 11z"/>
+                            </svg>
+                        </button>
+                        <button onclick="toggleRepeat()" id="repeat-btn" class="p-2 text-gray-400 hover:text-white transition-all">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="flex items-center gap-2 w-full max-w-2xl">
+                        <span id="current-time" class="text-xs text-gray-400 w-10 text-right">0:00</span>
+                        <div onclick="seekTrack(event)" class="flex-1 h-1 bg-gray-700 rounded-full cursor-pointer group hover:h-1.5 transition-all progress-bar">
+                            <div id="progress-fill" class="h-full bg-white rounded-full relative group-hover:bg-green-500 transition-colors" style="width: 0%">
+                                <div class="progress-handle absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full opacity-0 shadow-lg"></div>
+                            </div>
+                        </div>
+                        <span id="total-time" class="text-xs text-gray-400 w-10">0:00</span>
+                    </div>
+                </div>
+
+                <!-- Right - Volume -->
+                <div class="flex items-center justify-end gap-2">
+                    <button onclick="toggleMute()" id="volume-btn" class="p-2 text-gray-400 hover:text-white transition-colors">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+                        </svg>
+                    </button>
+                    <div onclick="changeVolume(event)" class="w-24 h-1 bg-gray-700 rounded-full cursor-pointer group hover:h-1.5 transition-all volume-bar">
+                        <div id="volume-fill" class="h-full bg-white rounded-full relative group-hover:bg-green-500 transition-colors" style="width: 70%">
+                            <div class="volume-handle absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full opacity-0 shadow-lg"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Player -->
+            <div class="lg:hidden">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <div id="player-cover-mobile" class="w-12 h-12 rounded flex-shrink-0"></div>
+                        <div class="min-w-0 flex-1">
+                            <h4 id="player-title-mobile" class="font-semibold truncate text-sm"></h4>
+                            <p id="player-artist-mobile" class="text-xs text-gray-400 truncate"></p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleLike()" id="like-btn-mobile" class="p-2">
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                            </svg>
+                        </button>
+                        <button onclick="togglePlayPause()" id="play-pause-btn-mobile" class="w-10 h-10 bg-white rounded-full flex items-center justify-center">
+                            <svg class="w-4 h-4 text-black ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mobile Progress Bar -->
+                <div onclick="seekTrack(event)" class="w-full h-1 bg-gray-700 rounded-full cursor-pointer">
+                    <div id="progress-fill-mobile" class="h-full bg-green-500 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Audio Player -->
+    <audio id="audio-player" preload="metadata"></audio>
+
+    <script>
+        // Data - Usando brani royalty-free da Free Music Archive
+        const playlists = [
+            {
+                id: 1,
+                name: "Daily Mix 1",
+                description: "The Weeknd, Dua Lipa, e altro",
+                color: "from-purple-600 to-blue-600",
+                tracks: [
+                    { id: 101, title: "Blinding Lights", artist: "The Weeknd", duration: 200, album: "After Hours", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+                    { id: 102, title: "Levitating", artist: "Dua Lipa", duration: 203, album: "Future Nostalgia", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
+                    { id: 103, title: "Save Your Tears", artist: "The Weeknd", duration: 215, album: "After Hours", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" },
+                    { id: 104, title: "Don't Start Now", artist: "Dua Lipa", duration: 183, album: "Future Nostalgia", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" },
+                ]
+            },
+            {
+                id: 2,
+                name: "Chill Vibes",
+                description: "Rilassati con le tue canzoni preferite",
+                color: "from-pink-500 to-rose-500",
+                tracks: [
+                    { id: 201, title: "Watermelon Sugar", artist: "Harry Styles", duration: 174, album: "Fine Line", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3" },
+                    { id: 202, title: "Heat Waves", artist: "Glass Animals", duration: 238, album: "Dreamland", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3" },
+                    { id: 203, title: "drivers license", artist: "Olivia Rodrigo", duration: 242, album: "SOUR", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3" },
+                ]
+            },
+            {
+                id: 3,
+                name: "Top Italia",
+                description: "Le hit del momento in Italia",
+                color: "from-cyan-500 to-blue-500",
+                tracks: [
+                    { id: 301, title: "Shakerando", artist: "Rhove", duration: 158, album: "Shakerando", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" },
+                    { id: 302, title: "Mon Amour", artist: "Annalisa", duration: 192, album: "Mon Amour", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3" },
+                    { id: 303, title: "I p' me, tu p' te", artist: "Geolier", duration: 181, album: "Il coraggio dei bambini", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3" },
+                ]
+            },
+            {
+                id: 4,
+                name: "Workout Energy",
+                description: "Musica per i tuoi allenamenti",
+                color: "from-green-500 to-emerald-500",
+                tracks: [
+                    { id: 401, title: "Eye of the Tiger", artist: "Survivor", duration: 246, album: "Eye of the Tiger", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-11.mp3" },
+                    { id: 402, title: "Till I Collapse", artist: "Eminem", duration: 297, album: "The Eminem Show", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3" },
+                    { id: 403, title: "Stronger", artist: "Kanye West", duration: 311, album: "Graduation", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-13.mp3" },
+                ]
+            },
+            {
+                id: 5,
+                name: "Jazz Classics",
+                description: "I grandi classici del jazz",
+                color: "from-yellow-500 to-orange-500",
+                tracks: [
+                    { id: 501, title: "Take Five", artist: "Dave Brubeck", duration: 324, album: "Time Out", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-14.mp3" },
+                    { id: 502, title: "So What", artist: "Miles Davis", duration: 563, album: "Kind of Blue", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3" },
+                    { id: 503, title: "My Favorite Things", artist: "John Coltrane", duration: 824, album: "My Favorite Things", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-16.mp3" },
+                ]
+            },
+            {
+                id: 6,
+                name: "Electronic Dreams",
+                description: "I migliori beat elettronici",
+                color: "from-indigo-600 to-purple-800",
+                tracks: [
+                    { id: 601, title: "One More Time", artist: "Daft Punk", duration: 320, album: "Discovery", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+                    { id: 602, title: "Strobe", artist: "deadmau5", duration: 634, album: "For Lack of a Better Name", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
+                    { id: 603, title: "Animals", artist: "Martin Garrix", duration: 305, album: "Animals", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" },
+                ]
+            },
+        ];
+
+        const recentlyPlayed = [
+            { id: 7, name: "Indie Rock Road", description: "Arctic Monkeys, The Strokes", color: "from-red-600 to-orange-600" },
+            { id: 8, name: "Lo-Fi Beats", description: "Studiare, rilassarsi, concentrarsi", color: "from-slate-600 to-slate-800" },
+            { id: 9, name: "Pop Hits 2024", description: "Le canzoni più ascoltate dell'anno", color: "from-fuchsia-500 to-pink-600" },
+            { id: 10, name: "Rock Legends", description: "Queen, Led Zeppelin, Pink Floyd", color: "from-amber-600 to-red-700" },
+        ];
+
+        // State
+        let currentTrack = null;
+        let currentPlaylist = null;
+        let isPlaying = false;
+        let currentTime = 0;
+        let duration = 240;
+        let volume = 70;
+        let isMuted = false;
+        let isShuffled = false;
+        let repeatMode = 0; // 0: off, 1: all, 2: one
+        let likedSongs = new Set();
+        let playInterval = null;
+        let audioPlayer = null;
+
+        // Initialize
+        function init() {
+            audioPlayer = document.getElementById('audio-player');
+            
+            // Audio player event listeners
+            audioPlayer.addEventListener('loadedmetadata', () => {
+                duration = Math.floor(audioPlayer.duration);
+                document.getElementById('total-time').textContent = formatTime(duration);
+            });
+
+            audioPlayer.addEventListener('timeupdate', () => {
+                currentTime = Math.floor(audioPlayer.currentTime);
+                updateProgress();
+            });
+
+            audioPlayer.addEventListener('ended', () => {
+                if (repeatMode === 2) {
+                    audioPlayer.currentTime = 0;
+                    audioPlayer.play();
+                } else if (repeatMode === 1) {
+                    nextTrack();
+                } else {
+                    const currentIndex = currentPlaylist.tracks.findIndex(t => t.id === currentTrack.id);
+                    if (currentIndex < currentPlaylist.tracks.length - 1) {
+                        nextTrack();
+                    } else {
+                        isPlaying = false;
+                        updatePlayPauseButton();
+                    }
+                }
+            });
+
+            audioPlayer.addEventListener('play', () => {
+                isPlaying = true;
+                updatePlayPauseButton();
+            });
+
+            audioPlayer.addEventListener('pause', () => {
+                isPlaying = false;
+                updatePlayPauseButton();
+            });
+
+            // Set initial volume
+            audioPlayer.volume = volume / 100;
+
+            renderPlaylists();
+            renderRecent();
+            renderLibrary();
+        }
+
+        // Render Functions
+        function renderPlaylists() {
+            const grid = document.getElementById('playlists-grid');
+            grid.innerHTML = playlists.map((playlist, index) => `
+                <div onclick="openPlaylist(${index})" class="playlist-card bg-white/5 hover:bg-white/10 rounded-lg p-4 cursor-pointer transition-all transform group">
+                    <div class="aspect-square bg-gradient-to-br ${playlist.color} rounded-lg mb-4 relative overflow-hidden shadow-xl">
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-all"></div>
+                        <button class="play-button-overlay absolute bottom-2 right-2 w-12 h-12 bg-green-500 rounded-full flex items-center justify-center shadow-xl hover:scale-110 transition-transform">
+                            <svg class="w-5 h-5 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <h4 class="font-bold mb-1 truncate">${playlist.name}</h4>
+                    <p class="text-sm text-gray-400 truncate">${playlist.description}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderRecent() {
+            const grid = document.getElementById('recent-grid');
+            grid.innerHTML = recentlyPlayed.map((item) => `
+                <div class="playlist-card bg-white/5 hover:bg-white/10 rounded-lg p-4 cursor-pointer transition-all transform group">
+                    <div class="aspect-square bg-gradient-to-br ${item.color} rounded-lg mb-4 relative overflow-hidden shadow-xl">
+                        <button class="play-button-overlay absolute bottom-2 right-2 w-12 h-12 bg-green-500 rounded-full flex items-center justify-center shadow-xl hover:scale-110 transition-transform">
+                            <svg class="w-5 h-5 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <h4 class="font-bold mb-1 truncate">${item.name}</h4>
+                    <p class="text-sm text-gray-400 truncate">${item.description}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderLibrary() {
+            const list = document.getElementById('library-list');
+            list.innerHTML = playlists.map((playlist, index) => `
+                <div onclick="openPlaylist(${index})" class="flex items-center gap-4 p-4 rounded-lg hover:bg-white/5 cursor-pointer transition-all group">
+                    <div class="w-16 h-16 bg-gradient-to-br ${playlist.color} rounded flex-shrink-0 shadow-lg"></div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-bold truncate">${playlist.name}</h4>
+                        <p class="text-sm text-gray-400 truncate">Playlist • ${playlist.tracks.length} brani</p>
+                    </div>
+                    <button class="play-button-overlay w-12 h-12 bg-green-500 rounded-full flex items-center justify-center shadow-xl hover:scale-110 transition-transform">
+                        <svg class="w-4 h-4 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderPlaylistTracks() {
+            if (!currentPlaylist) return;
+            
+            const container = document.getElementById('playlist-tracks');
+            container.innerHTML = currentPlaylist.tracks.map((track, index) => `
+                <div onclick="playTrack(${index})" class="track-row grid grid-cols-12 gap-4 px-6 py-3 hover:bg-white/5 cursor-pointer transition-all group ${currentTrack?.id === track.id ? 'bg-white/10' : ''}">
+                    <div class="col-span-1 flex items-center">
+                        <span class="track-number text-gray-400 group-hover:hidden">${index + 1}</span>
+                        <svg class="track-play w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        ${currentTrack?.id === track.id && isPlaying ? `
+                            <svg class="w-4 h-4 text-green-500 animate-pulse-music" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                            </svg>
+                        ` : ''}
+                    </div>
+                    <div class="col-span-5 lg:col-span-4">
+                        <div class="font-semibold mb-1 ${currentTrack?.id === track.id ? 'text-green-500' : ''}">${track.title}</div>
+                        <div class="text-sm text-gray-400">${track.artist}</div>
+                    </div>
+                    <div class="hidden lg:block col-span-3 flex items-center text-gray-400 text-sm">${track.album}</div>
+                    <div class="col-span-5 lg:col-span-3 flex items-center justify-end text-gray-400 text-sm">${formatTime(track.duration)}</div>
+                    <div class="col-span-1 flex items-center justify-end">
+                        <button onclick="event.stopPropagation(); toggleLikeTrack(${track.id})" class="opacity-0 group-hover:opacity-100 transition-all">
+                            <svg class="w-4 h-4 ${likedSongs.has(track.id) ? 'text-green-500 fill-green-500' : 'text-gray-400 hover:text-white'}" fill="${likedSongs.has(track.id) ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Navigation
+        function showView(view) {
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('search-view').classList.add('hidden');
+            document.getElementById('library-view').classList.add('hidden');
+            document.getElementById('playlist-view').classList.add('hidden');
+
+            document.getElementById('nav-home').classList.remove('bg-white/10', 'text-white');
+            document.getElementById('nav-home').classList.add('text-gray-400');
+            document.getElementById('nav-search').classList.remove('bg-white/10', 'text-white');
+            document.getElementById('nav-search').classList.add('text-gray-400');
+            document.getElementById('nav-library').classList.remove('bg-white/10', 'text-white');
+            document.getElementById('nav-library').classList.add('text-gray-400');
+
+            if (view === 'home') {
+                document.getElementById('home-view').classList.remove('hidden');
+                document.getElementById('nav-home').classList.add('bg-white/10', 'text-white');
+                document.getElementById('nav-home').classList.remove('text-gray-400');
+            } else if (view === 'search') {
+                document.getElementById('search-view').classList.remove('hidden');
+                document.getElementById('nav-search').classList.add('bg-white/10', 'text-white');
+                document.getElementById('nav-search').classList.remove('text-gray-400');
+            } else if (view === 'library') {
+                document.getElementById('library-view').classList.remove('hidden');
+                document.getElementById('nav-library').classList.add('bg-white/10', 'text-white');
+                document.getElementById('nav-library').classList.remove('text-gray-400');
+            }
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function openPlaylist(index) {
+            currentPlaylist = playlists[index];
+            
+            document.getElementById('playlist-cover').className = `w-48 h-48 lg:w-64 lg:h-64 bg-gradient-to-br ${currentPlaylist.color} rounded-lg shadow-2xl`;
+            document.getElementById('playlist-title').textContent = currentPlaylist.name;
+            document.getElementById('playlist-description').textContent = currentPlaylist.description;
+            document.getElementById('playlist-track-count').textContent = `${currentPlaylist.tracks.length} brani`;
+            
+            renderPlaylistTracks();
+            
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('search-view').classList.add('hidden');
+            document.getElementById('library-view').classList.add('hidden');
+            document.getElementById('playlist-view').classList.remove('hidden');
+        }
+
+        function closePlaylist() {
+            document.getElementById('playlist-view').classList.add('hidden');
+            document.getElementById('home-view').classList.remove('hidden');
+        }
+
+        function playPlaylist() {
+            if (currentPlaylist && currentPlaylist.tracks.length > 0) {
+                playTrack(0);
+            }
+        }
+
+        // Search
+        function handleSearch() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const filtered = playlists.filter(p => 
+                p.name.toLowerCase().includes(query) || 
+                p.description.toLowerCase().includes(query)
+            );
+
+            const grid = document.getElementById('search-results-grid');
+            grid.innerHTML = filtered.map((playlist, index) => `
+                <div onclick="openPlaylist(${playlists.indexOf(playlist)})" class="playlist-card bg-white/5 hover:bg-white/10 rounded-lg p-4 cursor-pointer transition-all transform group">
+                    <div class="aspect-square bg-gradient-to-br ${playlist.color} rounded-lg mb-4 relative overflow-hidden shadow-xl">
+                        <button class="play-button-overlay absolute bottom-2 right-2 w-12 h-12 bg-green-500 rounded-full flex items-center justify-center shadow-xl hover:scale-110 transition-transform">
+                            <svg class="w-5 h-5 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <h4 class="font-bold mb-1 truncate">${playlist.name}</h4>
+                    <p class="text-sm text-gray-400 truncate">${playlist.description}</p>
+                </div>
+            `).join('');
+        }
+
+        // Player Functions
+        function playTrack(index) {
+            if (!currentPlaylist) return;
+            
+            currentTrack = currentPlaylist.tracks[index];
+            
+            // Load and play audio
+            audioPlayer.src = currentTrack.url;
+            audioPlayer.load();
+            audioPlayer.play().catch(err => {
+                console.log('Playback failed:', err);
+                isPlaying = false;
+                updatePlayPauseButton();
+            });
+            
+            isPlaying = true;
+            
+            updatePlayer();
+            renderPlaylistTracks();
+        }
+
+        function updatePlayer() {
+            if (!currentTrack) return;
+
+            document.getElementById('player').classList.remove('hidden');
+            
+            const coverClass = `bg-gradient-to-br ${currentPlaylist.color}`;
+            document.getElementById('player-cover').className = `w-14 h-14 ${coverClass} rounded flex-shrink-0 shadow-lg`;
+            document.getElementById('player-cover-mobile').className = `w-12 h-12 ${coverClass} rounded flex-shrink-0`;
+            
+            document.getElementById('player-title').textContent = currentTrack.title;
+            document.getElementById('player-artist').textContent = currentTrack.artist;
+            document.getElementById('player-title-mobile').textContent = currentTrack.title;
+            document.getElementById('player-artist-mobile').textContent = currentTrack.artist;
+            
+            // Duration will be set by loadedmetadata event
+            if (audioPlayer.duration) {
+                document.getElementById('total-time').textContent = formatTime(audioPlayer.duration);
+            }
+            
+            updatePlayPauseButton();
+            updateLikeButton();
+        }
+
+        function togglePlayPause() {
+            if (!currentTrack || !audioPlayer.src) return;
+            
+            if (isPlaying) {
+                audioPlayer.pause();
+            } else {
+                audioPlayer.play().catch(err => {
+                    console.log('Playback failed:', err);
+                });
+            }
+        }
+
+        function updatePlayPauseButton() {
+            const playIcon = '<svg class="w-5 h-5 text-black ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+            const pauseIcon = '<svg class="w-5 h-5 text-black" fill="currentColor" viewBox="0 0 24 24"><path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/></svg>';
+            
+            document.getElementById('play-pause-btn').innerHTML = isPlaying ? pauseIcon : playIcon;
+            document.getElementById('play-pause-btn-mobile').innerHTML = isPlaying ? pauseIcon : playIcon;
+        }
+
+        function updateProgress() {
+            if (!audioPlayer || !audioPlayer.duration) return;
+            
+            const percent = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+            document.getElementById('progress-fill').style.width = percent + '%';
+            document.getElementById('progress-fill-mobile').style.width = percent + '%';
+            document.getElementById('current-time').textContent = formatTime(audioPlayer.currentTime);
+        }
+
+        function seekTrack(event) {
+            if (!audioPlayer.src) return;
+            
+            const rect = event.currentTarget.getBoundingClientRect();
+            const percent = (event.clientX - rect.left) / rect.width;
+            audioPlayer.currentTime = percent * audioPlayer.duration;
+        }
+
+        function nextTrack() {
+            if (!currentPlaylist || !currentTrack) return;
+            
+            const currentIndex = currentPlaylist.tracks.findIndex(t => t.id === currentTrack.id);
+            const nextIndex = (currentIndex + 1) % currentPlaylist.tracks.length;
+            playTrack(nextIndex);
+        }
+
+        function previousTrack() {
+            if (!audioPlayer.src) return;
+            
+            if (audioPlayer.currentTime > 3) {
+                audioPlayer.currentTime = 0;
+            } else if (currentPlaylist && currentTrack) {
+                const currentIndex = currentPlaylist.tracks.findIndex(t => t.id === currentTrack.id);
+                const prevIndex = currentIndex === 0 ? currentPlaylist.tracks.length - 1 : currentIndex - 1;
+                playTrack(prevIndex);
+            }
+        }
+
+        function changeVolume(event) {
+            const rect = event.currentTarget.getBoundingClientRect();
+            const percent = (event.clientX - rect.left) / rect.width;
+            volume = Math.round(percent * 100);
+            isMuted = false;
+            audioPlayer.volume = volume / 100;
+            updateVolumeUI();
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            audioPlayer.muted = isMuted;
+            updateVolumeUI();
+        }
+
+        function updateVolumeUI() {
+            document.getElementById('volume-fill').style.width = (isMuted ? 0 : volume) + '%';
+            
+            const volumeIcon = isMuted || volume === 0 
+                ? '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>'
+                : '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>';
+            
+            document.getElementById('volume-btn').innerHTML = volumeIcon;
+        }
+
+        function toggleShuffle() {
+            isShuffled = !isShuffled;
+            const btn = document.getElementById('shuffle-btn');
+            if (isShuffled) {
+                btn.classList.remove('text-gray-400');
+                btn.classList.add('text-green-500');
+            } else {
+                btn.classList.remove('text-green-500');
+                btn.classList.add('text-gray-400');
+            }
+        }
+
+        function toggleRepeat() {
+            repeatMode = (repeatMode + 1) % 3;
+            const btn = document.getElementById('repeat-btn');
+            
+            if (repeatMode === 0) {
+                btn.classList.remove('text-green-500');
+                btn.classList.add('text-gray-400');
+                btn.innerHTML = '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>';
+            } else if (repeatMode === 1) {
+                btn.classList.remove('text-gray-400');
+                btn.classList.add('text-green-500');
+                btn.innerHTML = '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>';
+            } else {
+                btn.innerHTML = '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg><span class="text-xs ml-0.5">1</span>';
+            }
+        }
+
+        function toggleLike() {
+            if (!currentTrack) return;
+            toggleLikeTrack(currentTrack.id);
+        }
+
+        function toggleLikeTrack(trackId) {
+            if (likedSongs.has(trackId)) {
+                likedSongs.delete(trackId);
+            } else {
+                likedSongs.add(trackId);
+            }
+            updateLikeButton();
+            if (currentPlaylist) {
+                renderPlaylistTracks();
+            }
+        }
+
+        function updateLikeButton() {
+            if (!currentTrack) return;
+            
+            const liked = likedSongs.has(currentTrack.id);
+            const likeIcon = liked 
+                ? '<svg class="w-5 h-5 text-green-500" fill="currentColor" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>'
+                : '<svg class="w-5 h-5 text-gray-400 hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>';
+            
+            document.getElementById('like-btn').innerHTML = likeIcon;
+            document.getElementById('like-btn-mobile').innerHTML = likeIcon;
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // Initialize app
+        init();
+    </script>
+</body>
+</html>
